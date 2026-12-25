@@ -1,21 +1,86 @@
-# Điểm danh đảng viên họp khu phố
+# Điểm danh: QR attendance for neighbourhood meetings
 
-Đảng viên quét mã QR, chọn tên, bấm "Tôi có mặt". Người tổ chức quản lý danh sách, cuộc họp và báo cáo tại `quan-ly.html`.
+A simple attendance website for Vietnamese neighbourhood Party cell meetings. Members scan a QR code, tap their name, and they are checked in. No app, no account.
 
-- Cài đặt lần đầu: [HUONG-DAN-CAI-DAT.md](HUONG-DAN-CAI-DAT.md)
-- Dùng hằng ngày: [HUONG-DAN-SU-DUNG.md](HUONG-DAN-SU-DUNG.md)
-- Thiết kế và quy tắc: [docs/THIET-KE.md](docs/THIET-KE.md)
+**Live site: https://thaobui2004.github.io/diem-danh/**
 
-Trang web chạy trên GitHub Pages. Dữ liệu nằm trong Google Trang tính riêng của người cài đặt. **Không đưa danh sách đảng viên hay mật khẩu vào kho này.**
+![Three phone screens: pick your name, confirm, checked in](docs/images/check-in.png)
 
-## Dành cho người sửa mã
+It replaces the paper sign-in sheet. Many of the people using it are older adults, so the check-in page has large text, large buttons, and one decision per screen. The interface is in Vietnamese.
 
-| Tệp | Việc |
+## Features
+
+**For members**
+- Scan with the phone camera or Zalo, tap your name, press "Tôi có mặt" (I'm here).
+- Search works with or without Vietnamese accents.
+- The phone remembers your name for next time.
+- Two people can share one phone.
+
+**For organisers**
+- One-off or weekly meetings, each with its own QR code to project or print.
+- Live attendance count, plus manual check-in for people without a phone.
+- Import members from Excel or CSV, with a preview before saving.
+- Mark members as no longer attending, without losing their history.
+- Excel reports by meeting, by member, and as a full attendance grid.
+
+## Screenshots
+
+All names shown are made up.
+
+| Meetings | Live meeting |
 |---|---|
-| `index.html`, `assets/diem-danh.js` | Trang đảng viên điểm danh |
-| `quan-ly.html`, `assets/quan-ly.js` | Trang quản lý |
-| `assets/danh-sach.js`, `assets/excel.js` | Đọc danh sách, xuất Excel |
-| `apps-script/Code.gs` | API và dữ liệu, dán vào Google Apps Script |
+| ![List of meetings with the current one highlighted](docs/images/meetings.png) | ![Meeting page with 13 of 18 members present](docs/images/live-meeting.png) |
+| **QR code on the big screen** | **Reports** |
+| ![Full-screen QR code with a live count](docs/images/qr-screen.png) | ![Attendance report with totals and a table of meetings](docs/images/reports.png) |
 
-Chạy thử với dữ liệu giả (cần Node 20 trở lên): `node tests/may-chu-thu.js`.
-Kiểm thử: `node --test tests/*.test.js` và `node tests/trinh-duyet.js` (cần Playwright).
+## How it works
+
+```
+Browser  →  Static site (GitHub Pages)
+         →  JSON API (Google Apps Script)  →  Private Google Sheet
+```
+
+The site is plain HTML, CSS and JavaScript with no build step. Both services are free to use, and there is no server to maintain.
+
+A QR code works from 30 minutes before a meeting until the organiser ends it, or 4 hours after the start time at the latest.
+
+## Set up your own
+
+1. Create a Google Sheet, open **Extensions > Apps Script**, and paste in [`apps-script/Code.gs`](apps-script/Code.gs).
+2. Deploy it as a **Web app** that executes as **you** and is accessible to **Anyone**.
+3. Reload the sheet and set the organiser password from the **Điểm danh** menu.
+4. Put the web app URL (ending in `/exec`) in [`config.js`](config.js).
+5. Push to GitHub and turn on **Settings > Pages** for the `main` branch.
+
+Organisers sign in at `/quan-ly.html`.
+
+Detailed guides, in Vietnamese: [setup](HUONG-DAN-CAI-DAT.md), [everyday use](HUONG-DAN-SU-DUNG.md), [design notes](docs/THIET-KE.md).
+
+## Privacy and security
+
+- Member names and attendance stay in the owner's private Google Sheet, never in this repository.
+- Only name, birth year and group are stored. No phone numbers, ID numbers or addresses.
+- Every organiser action needs a password, which is stored only as a salted hash. Repeated wrong attempts lock sign-in for 10 minutes.
+- The API URL in `config.js` is public by design. It gives no access to the data without the password or a meeting's QR code.
+- Anyone holding a meeting's QR code can see the member names while check-in is open, and could check in for someone else. Organisers should compare the count with the room.
+
+## Development
+
+Requires Node.js 20 or later. The local server uses made-up, in-memory data and never contacts Google.
+
+```bash
+node tests/may-chu-thu.js        # http://localhost:8080/quan-ly.html, password: mat-khau-thu
+node --test tests/*.test.js      # API and import tests
+node tests/trinh-duyet.js        # full browser test, requires Playwright
+```
+
+| Path | Purpose |
+|---|---|
+| `index.html`, `assets/diem-danh.js` | Member check-in page |
+| `quan-ly.html`, `assets/quan-ly.js` | Organiser dashboard |
+| `assets/danh-sach.js`, `assets/excel.js` | Member import and Excel reports |
+| `apps-script/Code.gs` | API and data storage |
+
+## Credits
+
+[ExcelJS](https://github.com/exceljs/exceljs) and [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT), [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) and [Noto Serif Display](https://github.com/notofonts/latin-greek-cyrillic) (SIL OFL 1.1).
