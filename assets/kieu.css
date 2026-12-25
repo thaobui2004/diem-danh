@@ -66,7 +66,10 @@ a { color: inherit; text-underline-offset: 4px; }
 .xong h1 { font-size: 34px; color: #7fd3a2; }
 .xong .ten-xong { margin: 6px 0 18px; font-family: var(--serif); font-stretch: 62.5%; font-size: 64px; line-height: 1.08; letter-spacing: -.015em; overflow-wrap: anywhere; }
 .xong .hop-xong { width: 100%; margin-bottom: 32px; padding-top: 18px; border-top: 1px solid var(--ke-toi); color: var(--nhat-toi); }
-.xong .nut { margin-top: auto; padding: 8px 10px; font-size: 20px; background: var(--nen); }
+.xong .nut { align-self: stretch; margin-top: auto; }
+.xong .nut-chu { align-self: center; min-height: 56px; margin-top: 10px; padding: 0 12px; border: 0; background: none; color: var(--tren-toi); font: inherit; font-size: 19px; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+.ket { justify-content: center; }
+.ket h1 { margin-bottom: 14px; font-size: 52px; color: var(--tren-toi); }
 @media (prefers-reduced-motion: no-preference) {
   .tich { animation: bat .5s cubic-bezier(.22, 1, .36, 1); }
   @keyframes bat { from { transform: scale(.6); opacity: 0; } }

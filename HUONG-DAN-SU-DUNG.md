@@ -13,7 +13,7 @@ Muốn tập trước, bấm **Dùng thử với tư cách khách**. Dữ liệu
 
 ## Đảng viên làm gì
 
-Mở camera hoặc Zalo, quét mã, chạm tên mình, bấm **Tôi có mặt**, thấy dấu tích xanh là xong. Hai người dùng chung một máy thì bấm **Điểm danh cho người khác**.
+Mở camera hoặc Zalo, quét mã, chạm tên mình, bấm **Tôi có mặt**, thấy dấu tích xanh là xong, bấm **Thoát**. Hai người dùng chung một máy thì bấm **Điểm danh cho người khác**.
 
 ## Danh sách đảng viên
 

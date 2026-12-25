@@ -85,8 +85,16 @@
       h('img', { class: 'tich', src: 'assets/tich.svg', alt: '' }),
       h('h1', null, 'Đã điểm danh'),
       h('p', { class: 'ten-xong' }, r.ten),
-      h('p', { class: 'hop-xong' }, hop.ten + ', lúc ' + r.gio + '. Có thể đóng trang này.'),
-      h('button', { class: 'nut', type: 'button', onclick: function () { choNguoiKhac = true; chonTen(); } }, 'Điểm danh cho người khác')));
+      h('p', { class: 'hop-xong' }, hop.ten + ', lúc ' + r.gio + '.'),
+      h('button', { class: 'nut nut-chinh', type: 'button', onclick: thoat }, 'Thoát'),
+      h('button', { class: 'nut-chu', type: 'button', onclick: function () { choNguoiKhac = true; chonTen(); } }, 'Điểm danh cho người khác')));
+  }
+
+  function thoat() {
+    // Trình duyệt thường không cho trang tự đóng khi mở từ mã QR, nên luôn có màn hình kết thúc.
+    hien(h('div', { class: 'xong ket' }, h('img', { class: 'tich', src: 'assets/tich.svg', alt: '' }),
+      h('h1', null, 'Cảm ơn đồng chí'), h('p', null, 'Đã điểm danh xong. Đồng chí có thể đóng trang này.')));
+    window.close();
   }
 
   if (maQR) tai();

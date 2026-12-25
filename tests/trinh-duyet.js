@@ -48,7 +48,7 @@ let hong; (async () => {
   await D.click('text=Bùi Thị'); await chup(D, '07-xac-nhan'); await tran(D);
   g.matMang = 9; await D.click('text="Tôi có mặt"'); await D.waitForSelector('text=Chưa điểm danh được', { timeout: 20000 }); await chup(D, '08-mat-mang'); assert.equal(await D.locator('.tich').count(), 0);
   g.matMang = 0; await D.click('text="Thử lại"'); await D.waitForSelector('.tich'); await D.waitForTimeout(600); await tran(D); await chup(D, '09-xong');
-  await D.click('text=Điểm danh cho người khác'); await D.click('text=Hoàng Văn'); await D.click('text="Có mặt"'); await D.waitForSelector('.tich');
+  await D.click('text=Điểm danh cho người khác'); await D.click('text=Hoàng Văn'); await D.click('text="Có mặt"'); await D.waitForSelector('.tich'); await D.waitForTimeout(600); await tran(D); await chup(D, '27-da-diem-danh'); await D.click('text="Thoát"'); await D.waitForSelector('text=Cảm ơn đồng chí'); await tran(D); await chup(D, '28-thoat'); assert.equal(await D.locator('button').count(), 0); await D.reload(); await D.waitForSelector('.xac-nhan');
   await D.reload(); await D.waitForSelector('text=Đồng chí là'); assert.match(await D.textContent('.xac-nhan'), /Bùi Thị Hường/); // nhớ tên mình, không nhớ người điểm danh hộ
   await D.click('text="Tôi có mặt"'); await D.waitForSelector('text=lúc 18:50');
 
