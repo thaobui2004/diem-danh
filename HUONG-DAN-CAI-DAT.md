@@ -14,7 +14,7 @@ Làm một lần trên máy tính. Cần một tài khoản Google và một tà
    - Người có quyền truy cập: **Bất kỳ ai** (không chọn mục "có Tài khoản Google")
 5. Bấm **Triển khai**, rồi **Ủy quyền truy cập** và chọn tài khoản của bạn. Google có thể báo ứng dụng chưa được xác minh, vì đây là mã bạn tự cài. Bấm **Nâng cao**, rồi bấm dòng đi tới dự án, rồi **Cho phép**. Mã chỉ xin quyền với đúng bảng tính này.
 6. Sao chép **URL của ứng dụng web**, kết thúc bằng `/exec`. Dán thử vào trình duyệt: thấy dòng "API điểm danh đang chạy." là đúng.
-7. Quay lại bảng tính và tải lại trang. Chờ vài giây, menu **Điểm danh** xuất hiện. Chọn **Điểm danh > Đặt mật khẩu quản lý** và nhập mật khẩu từ 8 ký tự.
+7. Quay lại bảng tính và tải lại trang. Chờ vài giây, menu **Điểm danh** xuất hiện. Chọn **Điểm danh > Đặt tài khoản quản lý**, nhập tên đăng nhập khó đoán (từ 4 ký tự, không dấu cách) rồi mật khẩu (từ 8 ký tự, nên từ 12).
 
 ## Phần 2. Trang web (GitHub)
 
@@ -42,8 +42,8 @@ Làm một lần trên máy tính. Cần một tài khoản Google và một tà
 |---|---|
 | "Trang chưa được nối với nơi lưu dữ liệu" | `config.js` chưa có địa chỉ `/exec` |
 | Luôn báo "Không kết nối được" | Kiểm tra mục truy cập là **Bất kỳ ai** và địa chỉ kết thúc bằng `/exec` |
-| "Chưa đặt mật khẩu" | Làm lại bước 7 phần 1 |
-| Quên mật khẩu | Đặt mật khẩu mới từ menu **Điểm danh** trong bảng tính |
+| "Chưa đặt tài khoản" | Làm lại bước 7 phần 1 |
+| Quên tên đăng nhập hoặc mật khẩu | Đặt tài khoản mới từ menu **Điểm danh** trong bảng tính |
 | Vừa sửa `config.js` mà trang chưa đổi | Chờ vài phút rồi tải lại trang |
 
 **Khi thay `Code.gs` bằng bản mới:** vào **Triển khai > Quản lý các tùy chọn triển khai**, bấm bút chì, ở mục Phiên bản chọn **Phiên bản mới**, rồi **Triển khai**. Làm vậy địa chỉ `/exec` không đổi.
@@ -54,6 +54,7 @@ Làm một lần trên máy tính. Cần một tài khoản Google và một tà
 
 - Bật xác minh hai bước cho cả tài khoản Google và GitHub. Ai chiếm được tài khoản GitHub có thể sửa trang web; ai chiếm được tài khoản Google xem được toàn bộ dữ liệu.
 - Đặt mật khẩu quản lý riêng, từ 12 ký tự, không dùng lại mật khẩu Google hay GitHub.
-- Trang quản lý chỉ hỏi **một** mật khẩu quản lý. Nếu trang hỏi mật khẩu Google, số điện thoại, mã OTP hay CCCD, đó là trang giả.
+- Trang quản lý chỉ hỏi tên đăng nhập và mật khẩu quản lý. Nếu trang hỏi mật khẩu Google, số điện thoại, mã OTP hay CCCD, đó là trang giả.
 - Mã nguồn công khai nên người khác có thể dựng trang giống hệt. Luôn mở trang quản lý từ dấu trang và xem đúng địa chỉ `TEN-CUA-BAN.github.io`.
+- Đừng chia sẻ tên đăng nhập công khai. Nhập sai 10 lần thì đúng tên đó bị khóa 10 phút, các tên khác không ảnh hưởng.
 - Đăng xuất khi dùng máy chung. Nghi lộ mật khẩu thì đặt mật khẩu mới, mọi phiên cũ hết hiệu lực ngay.

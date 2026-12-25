@@ -145,3 +145,10 @@ dialog .cuoi { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 1
   #to-in svg { width: 135mm; height: 135mm; margin: 8mm 0 2mm; }
   #to-in .moi { font-size: 24pt; font-weight: 700; }
 }
+
+.hoac { display: flex; align-items: center; gap: 14px; color: var(--nhat); }
+.hoac::before, .hoac::after { content: ''; flex: 1; height: 1px; background: var(--ke); }
+.dang-nhap .nut-khach { background: var(--toi); color: var(--tren-toi); }
+.dang-nhap .nut-khach:hover { background: #35322d; }
+.nut-khach + .phu { margin-top: -8px; text-align: center; font-size: 15px; }
+@media print { .dai-thu { display: none !important; } }

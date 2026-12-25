@@ -2,14 +2,15 @@
   var h = Chung.h, thay = Chung.thay;
   var $ = function (id) { return document.getElementById(id); };
   var goc = $('noi-dung'), thanh = $('thanh-dau');
-  var phien = sessionStorage.getItem('phien');
+  var thu = window.DungThu;
+  var phien = thu ? thu.phien : sessionStorage.getItem('phien');
   var luot = 0, hen = null; // luot tăng mỗi lần đổi trang: kết quả về muộn của trang cũ bị bỏ
 
   // ---------- Khung chung ----------
 
   function goi(lenh, d) {
     return Chung.goi(lenh, Object.assign({ phien: phien }, d)).catch(function (e) {
-      if (e.ma === 'HET_PHIEN') { phien = null; sessionStorage.removeItem('phien'); dangNhap(e.message); e.daBao = true; }
+      if (e.ma === 'HET_PHIEN' && !thu) { phien = null; sessionStorage.removeItem('phien'); dangNhap(e.message); e.daBao = true; }
       throw e;
     });
   }
@@ -69,6 +70,7 @@
     luot++; clearTimeout(hen);
     thanh.hidden = true; dongQR();
     document.querySelectorAll('dialog').forEach(function (d) { d.close(); });
+    var ten = h('input', { autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false' });
     var mk = h('input', { type: 'password', autocomplete: 'current-password', required: true });
     var loi = h('p', { class: 'loi', role: 'alert' }, chu || ''), b = h('button', { class: 'nut nut-chinh' }, 'Đăng nhập');
     thay(goc, h('div', { class: 'dang-nhap' }, h('div', { class: 'gioi-thieu' }, h('span', { class: 'hieu' }, h('img', { src: 'assets/bieu-tuong.svg', alt: '' }), 'Điểm danh'),
@@ -76,11 +78,12 @@
       h('form', { onsubmit: function (e) {
         e.preventDefault(); if (b.disabled) return;
         b.disabled = true; loi.textContent = '';
-        Chung.goi('dangNhap', { matKhau: mk.value }).then(function (r) {
+        Chung.goi('dangNhap', { ten: ten.value, matKhau: mk.value }).then(function (r) {
           phien = r.phien; sessionStorage.setItem('phien', phien); chuyen();
         }).catch(function (x) { loi.textContent = x.message; b.disabled = false; mk.select(); });
-      } }, o('Mật khẩu', mk), loi, b)));
-    mk.focus();
+      } }, o('Tên đăng nhập', ten), o('Mật khẩu', mk), loi, b,
+        h('p', { class: 'hoac' }, 'hoặc'), h('a', { class: 'nut nut-khach', href: 'dung-thu.html' }, 'Dùng thử với tư cách khách'), h('p', { class: 'phu' }, 'Dữ liệu giả, không cần tài khoản.'))));
+    ten.focus();
   }
 
   function chuyen() {
@@ -186,7 +189,7 @@
             if (!dangGhi && truoc === banGhi) { ds = DanhSach.sapTen(m.ds); if (goc.contains(document.activeElement) && ul.contains(document.activeElement)) capNhatTaiCho(); else ve(); }
             capNhat();
           }).catch(function (e) { if (l === luot && !e.daBao) capNhat(); });
-        }, 10000);
+        }, thu ? 2000 : 10000);
       }
       function capNhatTaiCho() { // giữ vị trí bàn phím đang đứng
         var ten = document.activeElement.getAttribute('aria-label'); ve();
@@ -198,6 +201,7 @@
       thay(goc, h('div', { class: 'mot-hop' }, h('div', { class: !coSo && 'mot-cot' }, h('h1', null, x.ten), h('p', null, moTa(x)), h('p', { class: 'phu' }, chu),
         tt !== 'daHuy' && h('div', { class: 'nhom-nut' },
           tt !== 'daDong' && nut('Chiếu mã QR', function () { chieuQR(x); demLai(); }, 'nut-chinh'),
+          thu && tt === 'dangMo' && nutDangVien(x),
           tt !== 'daDong' && nut('In mã QR', function () { inQR(x); }),
           tt === 'dangMo' && nut('Kết thúc', function () { hoi('Kết thúc điểm danh?', 'Mã QR sẽ ngừng hoạt động. Bạn vẫn có thể sửa danh sách sau đó.', 'Kết thúc', function () { return goi('ketThuc', { id: id }).then(function () { bao('Đã kết thúc điểm danh'); lai(); }); }); }),
           tt === 'daDong' && nut('Mở lại mã QR', function (e) { cho(e.currentTarget, function () { return goi('moLai', { id: id }).then(lai); }); }),
@@ -216,9 +220,11 @@
   // ---------- Mã QR ----------
 
   var dangChieu = null;
+  function linkQR(x) { return new URL((thu ? 'dung-thu-dang-vien.html' : './') + '?m=' + x.maQR, location.href).href; }
+  function nutDangVien(x) { return h('a', { class: 'nut', href: linkQR(x), target: '_blank', rel: 'noopener' }, 'Mở màn hình đảng viên'); }
   function veQR(x) {
     var q = qrcode(0, 'M');
-    q.addData(new URL('./?m=' + x.maQR, location.href).href); q.make();
+    q.addData(linkQR(x)); q.make();
     var n = q.getModuleCount(), d = '';
     for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) if (q.isDark(i, j)) d += 'M' + (j + 4) + ' ' + (i + 4) + 'h1v1h-1z';
     var NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
@@ -229,7 +235,7 @@
   function chieuQR(x) {
     var k = $('chieu-qr'); dangChieu = x.id;
     thay(k, h('div', { class: 'trai' }, h('h1', null, x.ten), h('p', null, moTa(x)), h('p', { class: 'moi' }, 'Mở camera hoặc Zalo, quét mã, chọn tên của mình'),
-      h('p', { class: 'dem' }), nut('Đóng màn hình QR', dongQR)), h('div', { class: 'phai' }, veQR(x)));
+      h('p', { class: 'dem' }), h('div', { class: 'nhom-nut' }, nut('Đóng màn hình QR', dongQR), thu && nutDangVien(x))), h('div', { class: 'phai' }, veQR(x)));
     k.hidden = false;
     k.querySelector('button').focus();
   }
@@ -344,7 +350,9 @@
     });
   }
 
-  $('dang-xuat').addEventListener('click', function () { var p = phien; phien = null; sessionStorage.removeItem('phien'); Chung.goi('dangXuat', { phien: p }).catch(function () {}); dangNhap(); });
+  $('dang-xuat').addEventListener('click', function () {
+    if (thu) return thu.thoat();
+    var p = phien; phien = null; sessionStorage.removeItem('phien'); Chung.goi('dangXuat', { phien: p }).catch(function () {}); dangNhap(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && dangChieu) dongQR(); });
   window.addEventListener('hashchange', chuyen);
   chuyen();

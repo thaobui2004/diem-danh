@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Dùng thử điểm danh họp khu phố</title>
+<link rel="icon" href="assets/bieu-tuong.svg">
+<link rel="stylesheet" href="assets/kieu.css">
+<link rel="stylesheet" href="assets/quan-ly.css">
+</head>
+<body class="trang-quan-ly">
+<header id="thanh-dau" hidden>
+  <a class="hieu" href="#hop"><img src="assets/bieu-tuong.svg" alt="">Điểm danh</a>
+  <nav aria-label="Mục chính">
+    <a href="#hop">Cuộc họp</a><a href="#dang-vien">Đảng viên</a><a href="#bao-cao">Báo cáo</a>
+  </nav>
+  <button type="button" id="dang-xuat" class="nut-chu">Thoát dùng thử</button>
+</header>
+<main id="noi-dung"></main>
+<section id="chieu-qr" hidden aria-label="Mã QR điểm danh"></section>
+<section id="to-in" aria-hidden="true"></section>
+<div id="thong-bao" role="status"></div>
+<script src="assets/dung-thu-api.js"></script>
+<script src="assets/dung-thu.js"></script>
+<script src="assets/vendor/qrcode.js"></script>
+<script src="assets/danh-sach.js"></script>
+<script src="assets/chung.js"></script>
+<script src="assets/excel.js"></script>
+<script src="assets/quan-ly.js"></script>
+</body>
+</html>

@@ -14,6 +14,11 @@
   function doi(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
   function goiMotLan(noiDung) {
+    if (window.DungThu) return doi(150).then(function () { // bản dùng thử: không có yêu cầu mạng nào
+      var o = window.DungThu.goi(noiDung);
+      if (o.ok) return o.duLieu;
+      throw loi(o.ma, o.loi);
+    });
     if (!window.DIA_CHI_API) return Promise.reject(loi('CHUA_CAI', 'Trang chưa được nối với nơi lưu dữ liệu. Hãy điền địa chỉ API vào tệp config.js.'));
     var huy = window.AbortController ? new AbortController() : null;
     var hen = huy && setTimeout(function () { huy.abort(); }, 35000);

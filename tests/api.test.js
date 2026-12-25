@@ -71,6 +71,20 @@ test('đăng nhập: khóa tạm sau 10 lần sai; đổi mật khẩu làm hế
   assert.throws(() => g.ctx.datMatKhau_('ngan'));
 });
 
+test('tài khoản có tên đăng nhập: sai tên hay mật khẩu báo như nhau, khóa riêng từng tên', () => {
+  const g = moi(); g.ctx.datTaiKhoan_(' ToTruong3 ', 'mat-khau-moi');
+  const dn = (ten, matKhau) => g.goi('dangNhap', { ten, matKhau });
+  assert.equal(dn('totruong3', 'mat-khau-moi').ok, true); assert.equal(dn('TOTRUONG3 ', 'mat-khau-moi').ok, true);
+  assert.deepEqual(dn('nguoila', 'mat-khau-moi'), dn('totruong3', 'sai')); assert.equal(dn('', 'mat-khau-moi').ma, 'SAI_MAT_KHAU');
+  for (let i = 0; i < 12; i++) dn('admin', 'doan' + i);
+  assert.equal(dn('admin', 'x').ma, 'TAM_KHOA'); assert.equal(dn('totruong3', 'mat-khau-moi').ok, true);
+  assert.throws(() => g.ctx.datTaiKhoan_('abc', 'mat-khau-moi')); assert.throws(() => g.ctx.datTaiKhoan_('hai chu', 'mat-khau-moi'));
+});
+
+test('bản dùng thử được sinh từ đúng Code.gs hiện tại', () => {
+  const { tao, DICH } = require('./tao-dung-thu'); assert.equal(require('fs').readFileSync(DICH, 'utf8'), tao());
+});
+
 test('họp hằng tuần: sinh 8 tuần, buổi hủy hoặc dời không sinh lại, dừng chuỗi giữ buổi đã qua', () => {
   const g = moi(); g.nhap(['Nguyễn Văn An']);
   const dau = g.hop({ lap: true }); const ds = () => g.ql('dsHop').hop.filter(h => h.chuoi).map(h => h.ngay).sort();

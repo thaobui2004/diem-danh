@@ -13,8 +13,8 @@ let hong; (async () => {
   const tran = async p => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'trang bị tràn ngang');
   const Q = await mo({ viewport: { width: 1280, height: 800 } });
   await Q.goto(U + '/quan-ly.html'); await chup(Q, '01-dang-nhap');
-  await Q.fill('input', 'sai mat khau'); await Q.click('text="Đăng nhập"'); await Q.waitForSelector('text=Mật khẩu chưa đúng');
-  await Q.fill('input', 'mat-khau-thu'); await Q.click('text="Đăng nhập"'); await Q.waitForSelector('text=Chưa có cuộc họp nào');
+  await Q.fill('input[type=password]', 'sai mat khau'); await Q.click('text="Đăng nhập"'); await Q.waitForSelector('text=Mật khẩu chưa đúng');
+  await Q.fill('input[type=password]', 'mat-khau-thu'); await Q.click('text="Đăng nhập"'); await Q.waitForSelector('text=Chưa có cuộc họp nào');
 
   hong = async () => { for (const [i, p] of cac.entries()) console.log(i, p.url(), (await p.innerText('body')).slice(0, 500)); };
   // Nhập danh sách từ file mẫu tải về rồi từ một file Excel giống thực tế
@@ -70,9 +70,9 @@ let hong; (async () => {
   await Q.click('nav >> text=Cuộc họp'); await Q.waitForSelector('text=Sắp tới'); await chup(Q, '13-cuoc-hop');
 
   // Màn hình quản lý trên điện thoại, rồi hết phiên
-  const M = await mo({ viewport: { width: 375, height: 700 }, isMobile: true, hasTouch: true }); await M.goto(U + '/quan-ly.html'); await M.fill('input', 'mat-khau-thu'); await M.click('text="Đăng nhập"'); await M.waitForSelector('text=Sắp tới'); await tran(M); await chup(M, '14-dt-cuoc-hop'); await M.click('a[href^="#hop/"] >> nth=-1'); await M.waitForSelector('text=trên 13'); await tran(M); await chup(M, '17-dt-chi-tiet');
+  const M = await mo({ viewport: { width: 375, height: 700 }, isMobile: true, hasTouch: true }); await M.goto(U + '/quan-ly.html'); await M.fill('input[type=password]', 'mat-khau-thu'); await M.click('text="Đăng nhập"'); await M.waitForSelector('text=Sắp tới'); await tran(M); await chup(M, '14-dt-cuoc-hop'); await M.click('a[href^="#hop/"] >> nth=-1'); await M.waitForSelector('text=trên 13'); await tran(M); await chup(M, '17-dt-chi-tiet');
   await M.click('nav >> text=Đảng viên'); await M.waitForSelector('.dv'); await tran(M); await chup(M, '15-dt-dang-vien'); await M.click('nav >> text=Báo cáo'); await M.waitForSelector('table'); await tran(M);
-  g.ctx.datMatKhau_('mat-khau-thu'); await M.click('nav >> text=Cuộc họp'); await M.waitForSelector('text=Phiên đăng nhập đã hết'); await M.fill('input', 'mat-khau-thu'); await M.click('text="Đăng nhập"'); await M.waitForSelector('text=Sắp tới');
+  g.ctx.datMatKhau_('mat-khau-thu'); await M.click('nav >> text=Cuộc họp'); await M.waitForSelector('text=Phiên đăng nhập đã hết'); await M.fill('input[type=password]', 'mat-khau-thu'); await M.click('text="Đăng nhập"'); await M.waitForSelector('text=Sắp tới');
   assert.deepEqual(loi, []);
   // Bảo mật: chỉ nói chuyện với đúng một nơi, không gửi được dữ liệu đi nơi khác, không chạy khi bị nhúng
   assert.deepEqual([...mayChu], ['127.0.0.1']);
@@ -81,6 +81,23 @@ let hong; (async () => {
     assert.equal(await X.evaluate(() => fetch('https://example.com/lay-cap', { method: 'POST', body: 'x', mode: 'no-cors' }).then(() => 'gửi được', () => 'bị chặn')), 'bị chặn');
     assert.equal(await X.evaluate(() => { const s = document.createElement('script'); s.textContent = 'window.maLa = 1'; document.body.append(s); return window.maLa || 'bị chặn'; }), 'bị chặn');
   }
+  // Khách dùng thử: không gửi yêu cầu nào về API, hai màn hình trên cùng máy thấy nhau
+  const G = await mo({ viewport: { width: 1280, height: 800 } }); let gui = 0; G.context().on('request', r => { if (!r.isNavigationRequest() && /dung-thu/.test(r.frame().url()) && !/quan-ly\.html/.test(r.url()) && (r.method() !== 'GET' || /config\.js|\/api/.test(r.url()))) gui++; });
+  const truoc = JSON.stringify(Object.values(g.trang).map(t => t.o));
+  await G.goto(U + '/quan-ly.html'); await chup(G, '20-dang-nhap'); await G.click('text=Dùng thử với tư cách khách'); await G.waitForSelector('.dang-mo'); await tran(G); await chup(G, '21-khach');
+  await G.click('text=Mở điểm danh'); await G.waitForSelector('text=trên 18'); await G.click('text=Chiếu mã QR'); await chup(G, '22-khach-qr');
+  assert.equal(await G.textContent('#chieu-qr .dem b'), '8');
+  const [P] = await Promise.all([G.context().waitForEvent('page'), G.click('#chieu-qr >> text=Mở màn hình đảng viên')]); await P.waitForSelector('.so-ten li'); await P.setViewportSize({ width: 375, height: 700 }); await tran(P); await chup(P, '23-khach-dang-vien');
+  await P.click('text=Bùi Thị'); await P.click('text="Tôi có mặt"'); await P.waitForSelector('.tich'); await G.waitForFunction(() => document.querySelector('#chieu-qr .dem b').textContent === '9'); await P.close();
+  await G.keyboard.press('Escape'); await G.click('nav >> text=Đảng viên'); await G.click('text=Thêm một người'); await G.fill('dialog input >> nth=0', 'Khách Thử'); await G.click('dialog .cuoi >> text="Thêm"'); await G.waitForSelector('text=Đang tham gia (19)', { state: 'attached' });
+  await G.reload(); await G.waitForSelector('text=Đang tham gia (19)', { state: 'attached' });
+  await G.click('nav >> text=Báo cáo'); await G.waitForSelector('table'); await Promise.all([G.waitForEvent('download'), G.click('text=Tải báo cáo Excel')]);
+  await G.click('text=Làm lại từ đầu'); await G.waitForSelector('.dang-mo'); await G.click('nav >> text=Đảng viên'); await G.waitForSelector('text=Đang tham gia (18)', { state: 'attached' });
+  assert.equal(await G.evaluate(() => fetch('/api', { method: 'POST' }).then(() => 1, () => 0)), 0);
+  await G.click('text=Thoát dùng thử'); await G.waitForSelector('input[type=password]'); assert.equal(await G.evaluate(() => localStorage.length), 0);
+  const Đ = await mo({ viewport: { width: 375, height: 700 }, isMobile: true, hasTouch: true }); await Đ.goto(U + '/dung-thu-dang-vien.html?m=' + 'a'.repeat(32)); await Đ.waitForSelector('.so-ten li'); // quét bằng điện thoại khác
+  await Đ.goto(U + '/dung-thu.html'); await Đ.waitForSelector('.dang-mo'); await tran(Đ); await chup(Đ, '24-khach-dt'); await Đ.goto(U + '/quan-ly.html'); await Đ.waitForSelector('.nut-khach'); await tran(Đ); await chup(Đ, '25-dang-nhap-dt');
+  assert.equal(gui, 0); assert.equal(JSON.stringify(Object.values(g.trang).map(t => t.o)), truoc); assert.deepEqual([...mayChu], ['127.0.0.1']); assert.deepEqual(loi.filter(x => !/Refused|Content Security/.test(x)), []);
   const K = await b.newPage(); await K.route('**/trang-gia', r => r.fulfill({ contentType: 'text/html', body: '<iframe src="' + U + '/quan-ly.html"></iframe>' })); await K.goto(U + '/trang-gia');
   await K.frameLocator('iframe').locator('text=Hãy mở trang điểm danh trực tiếp').waitFor(); assert.equal(await K.frameLocator('iframe').locator('input').count(), 0); await b.close(); g.tat(); console.log('Trình duyệt: đạt tất cả');
 })().catch(async e => { console.error(e.message); if (hong) await hong().catch(() => {}); process.exit(1); });

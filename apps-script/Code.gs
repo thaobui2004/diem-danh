@@ -25,20 +25,22 @@ var GIAY_KHOA = 10 * 60;
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Điểm danh')
-    .addItem('Đặt mật khẩu quản lý', 'menuDatMatKhau')
+    .addItem('Đặt tài khoản quản lý', 'menuDatTaiKhoan')
     .addToUi();
 }
 
-function menuDatMatKhau() {
+function menuDatTaiKhoan() {
   var ui = SpreadsheetApp.getUi();
-  var r = ui.prompt('Đặt mật khẩu quản lý', 'Nhập mật khẩu mới (ít nhất 8 ký tự):', ui.ButtonSet.OK_CANCEL);
-  if (r.getSelectedButton() !== ui.Button.OK) return;
+  var ten = ui.prompt('Đặt tài khoản quản lý (1/2)', 'Tên đăng nhập, từ 4 ký tự. Nên chọn tên khó đoán:', ui.ButtonSet.OK_CANCEL);
+  if (ten.getSelectedButton() !== ui.Button.OK) return;
+  var mk = ui.prompt('Đặt tài khoản quản lý (2/2)', 'Mật khẩu, từ 8 ký tự:', ui.ButtonSet.OK_CANCEL);
+  if (mk.getSelectedButton() !== ui.Button.OK) return;
   try {
-    datMatKhau_(r.getResponseText());
+    datTaiKhoan_(ten.getResponseText(), mk.getResponseText());
     Object.keys(BANG).forEach(trang_);
-    ui.alert('Đã đặt mật khẩu. Người đang đăng nhập sẽ phải đăng nhập lại.');
+    ui.alert('Đã đặt tài khoản. Người đang đăng nhập sẽ phải đăng nhập lại.');
   } catch (e) {
-    ui.alert(e.loi || 'Chưa đặt được mật khẩu: ' + e);
+    ui.alert(e.loi || 'Chưa đặt được tài khoản: ' + e);
   }
 }
 
@@ -210,17 +212,30 @@ function datMatKhau_(mk) {
   p.setProperty('matKhau', bam_(mk, muoi));
 }
 
+function tenDN_(s) { return String(s || '').normalize('NFC').trim().toLowerCase(); }
+
+function datTaiKhoan_(ten, mk) {
+  ten = tenDN_(ten);
+  if (ten.length < 4 || ten.length > 40 || /\s/.test(ten)) throw loi_('DU_LIEU_SAI', 'Tên đăng nhập cần 4 đến 40 ký tự, không có dấu cách.');
+  datMatKhau_(mk);
+  PropertiesService.getScriptProperties().setProperty('tenDangNhap', ten);
+}
+
 function dangNhap_(d) {
   return coKhoa_(function () {
     var cache = CacheService.getScriptCache(), p = PropertiesService.getScriptProperties();
-    var sai = Number(cache.get('soLanSai') || 0);
+    // Đếm riêng từng tên: người lạ đoán bừa tên khác không làm khóa tài khoản thật.
+    var dung = p.getProperty('tenDangNhap'), ten = dung ? tenDN_(d.ten) : '';
+    var khoaSai = 'sai_' + Utilities.base64Encode(Utilities.computeHmacSha256Signature(ten, 'ten', Utilities.Charset.UTF_8));
+    var sai = Number(cache.get(khoaSai) || 0);
     if (sai >= SO_LAN_SAI) throw loi_('TAM_KHOA', 'Nhập sai quá nhiều lần. Hãy thử lại sau 10 phút.');
-    if (!p.getProperty('matKhau')) throw loi_('CHUA_CAI', 'Chưa đặt mật khẩu. Mở bảng tính, chọn menu Điểm danh > Đặt mật khẩu quản lý.');
-    if (bam_(String(d.matKhau || '').normalize('NFC').trim(), p.getProperty('muoi')) !== p.getProperty('matKhau')) {
-      cache.put('soLanSai', String(sai + 1), GIAY_KHOA);
-      throw loi_('SAI_MAT_KHAU', 'Mật khẩu chưa đúng.');
+    if (!p.getProperty('matKhau')) throw loi_('CHUA_CAI', 'Chưa đặt tài khoản. Mở bảng tính, chọn menu Điểm danh > Đặt tài khoản quản lý.');
+    var dungMK = bam_(String(d.matKhau || '').normalize('NFC').trim(), p.getProperty('muoi')) === p.getProperty('matKhau');
+    if (!dungMK || (dung && ten !== dung)) {
+      cache.put(khoaSai, String(sai + 1), GIAY_KHOA);
+      throw loi_('SAI_MAT_KHAU', dung ? 'Tên đăng nhập hoặc mật khẩu chưa đúng.' : 'Mật khẩu chưa đúng.');
     }
-    cache.remove('soLanSai');
+    cache.remove(khoaSai);
     var phien = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
     cache.put('phien_' + phien, p.getProperty('muoi'), GIAY_PHIEN); // đổi mật khẩu là đổi muối, phiên cũ hết hiệu lực
     return { phien: phien };

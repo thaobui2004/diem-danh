@@ -2,7 +2,9 @@
 
 A simple attendance website for Vietnamese neighbourhood Party cell meetings. Members scan a QR code, tap their name, and they are checked in. No app, no account.
 
-**Live site: https://thaobui2004.github.io/diem-danh/**
+**[Try it as a guest](https://thaobui2004.github.io/diem-danh/dung-thu.html)**: no account needed. The demo uses made-up data, runs entirely in your browser, and never touches real records.
+
+Live site: https://thaobui2004.github.io/diem-danh/
 
 ![Three phone screens: pick your name, confirm, checked in](docs/images/check-in.png)
 
@@ -48,7 +50,7 @@ A QR code works from 30 minutes before a meeting until the organiser ends it, or
 
 1. Create a Google Sheet, open **Extensions > Apps Script**, and paste in [`apps-script/Code.gs`](apps-script/Code.gs).
 2. Deploy it as a **Web app** that executes as **you** and is accessible to **Anyone**.
-3. Reload the sheet and set the organiser password from the **Điểm danh** menu.
+3. Reload the sheet and set the organiser username and password from the **Điểm danh** menu.
 4. Put the web app URL (ending in `/exec`) in [`config.js`](config.js).
 5. Push to GitHub and turn on **Settings > Pages** for the `main` branch.
 
@@ -60,8 +62,9 @@ Detailed guides, in Vietnamese: [setup](HUONG-DAN-CAI-DAT.md), [everyday use](HU
 
 - Member names and attendance stay in the owner's private Google Sheet, never in this repository.
 - Only name, birth year and group are stored. No phone numbers, ID numbers or addresses.
-- Every organiser action needs a password, which is stored only as a salted hash. Repeated wrong attempts lock sign-in for 10 minutes.
-- The API URL in `config.js` is public by design. It gives no access to the data without the password or a meeting's QR code.
+- Every organiser action needs a username and password. The password is stored only as a salted hash. Ten wrong attempts lock that username for 10 minutes; other usernames are not affected.
+- The guest demo is a separate page whose security policy blocks all outgoing connections.
+- The API URL in `config.js` is public by design. It gives no access to the data without the organiser account or a meeting's QR code.
 - Anyone holding a meeting's QR code can see the member names while check-in is open, and could check in for someone else. Organisers should compare the count with the room.
 
 ## Development
@@ -69,8 +72,9 @@ Detailed guides, in Vietnamese: [setup](HUONG-DAN-CAI-DAT.md), [everyday use](HU
 Requires Node.js 20 or later. The local server uses made-up, in-memory data and never contacts Google.
 
 ```bash
-node tests/may-chu-thu.js        # http://localhost:8080/quan-ly.html, password: mat-khau-thu
+node tests/may-chu-thu.js        # http://localhost:8080/quan-ly.html, any username, password: mat-khau-thu
 node --test tests/*.test.js      # API and import tests
+node tests/tao-dung-thu.js       # rebuild the guest demo after editing Code.gs
 node tests/trinh-duyet.js        # full browser test, requires Playwright
 ```
 
@@ -78,6 +82,7 @@ node tests/trinh-duyet.js        # full browser test, requires Playwright
 |---|---|
 | `index.html`, `assets/diem-danh.js` | Member check-in page |
 | `quan-ly.html`, `assets/quan-ly.js` | Organiser dashboard |
+| `dung-thu.html`, `assets/dung-thu.js` | Guest demo with made-up data |
 | `assets/danh-sach.js`, `assets/excel.js` | Member import and Excel reports |
 | `apps-script/Code.gs` | API and data storage |
 
