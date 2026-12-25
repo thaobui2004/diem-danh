@@ -4,7 +4,7 @@ A simple attendance website for Vietnamese neighbourhood Party cell meetings. Me
 
 **[Try it as a guest](https://thaobui2004.github.io/diem-danh/dung-thu.html)**: no account needed. The demo uses made-up data, runs entirely in your browser, and never touches real records.
 
-Live site: https://thaobui2004.github.io/diem-danh/
+Live site: [https://thaobui2004.github.io/diem-danh/](https://thaobui2004.github.io/diem-danh/dung-thu.html)
 
 ![Three phone screens: pick your name, confirm, checked in](docs/images/check-in.png)
 
