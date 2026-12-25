@@ -85,6 +85,31 @@ test('bản dùng thử được sinh từ đúng Code.gs hiện tại', () => {
   const { tao, DICH } = require('./tao-dung-thu'); assert.equal(require('fs').readFileSync(DICH, 'utf8'), tao());
 });
 
+test('máy chủ dùng thử: mỗi khách một phòng, điện thoại quét mã thấy đúng phòng', () => {
+  const t = taoGoogle('DungThu.gs'); t.dongHo.bayGio = Date.now();
+  const A = t.goi('dangNhap').duLieu.phien, B = t.goi('dangNhap').duLieu.phien;
+  const hop = p => t.goi('dsHop', { phien: p }).duLieu.hop, ha = hop(A).find(x => x.trangThai === 'dangMo'), hb = hop(B).find(x => x.trangThai === 'dangMo');
+  assert.equal(ha.coMat, 8); assert.notEqual(ha.maQR, hb.maQR); assert.ok(hop(A).length > 8);
+  assert.equal(t.goi('nhapDangVien', { phien: A, tuNgay: ha.ngay, maYC: 'x1', hang: [{ ten: 'Khách Mới' }] }).duLieu.them, 1);
+  assert.equal(t.goi('nhapDangVien', { phien: A, tuNgay: ha.ngay, maYC: 'x1', hang: [{ ten: 'Khách Mới' }] }).duLieu.them, 1); // gửi lại không ghi hai lần
+  const ds = t.goi('thongTinHop', { maQR: ha.maQR }).duLieu.danhSach; assert.equal(ds.length, 19); assert.equal(t.goi('thongTinHop', { maQR: hb.maQR }).duLieu.danhSach.length, 18);
+  assert.equal(t.goi('diemDanh', { maQR: ha.maQR, id: ds.find(x => x.ten === 'Khách Mới').id }).ok, true); assert.equal(t.goi('diemDanh', { maQR: ha.maQR, id: 'D7' }).ok, true);
+  const ct = t.goi('chiTietHop', { phien: A, id: ha.id }).duLieu; assert.equal(ct.coMat, 10); assert.ok(ct.ds.find(x => x.id === 'D7').gio); assert.equal(t.goi('chiTietHop', { phien: B, id: hb.id }).duLieu.coMat, 8);
+  // cuộc họp khách tự tạo cũng quét được
+  const gio = new Date(Date.now() + 7 * 36e5 - 6e4).toISOString(), moi = t.goi('taoHop', { phien: A, ten: 'Họp thử', ngay: gio.slice(0, 10), gio: gio.slice(11, 16) }).duLieu.id;
+  assert.equal(t.goi('thongTinHop', { maQR: hop(A).find(x => x.id === moi).maQR }).duLieu.hop.ten, 'Họp thử');
+  assert.equal(new Set(hop(A).map(x => x.id)).size, hop(A).length); assert.equal(new Set(hop(A).map(x => x.maQR)).size, hop(A).length);
+  // biết mã QR không đủ để quản lý; phiên bịa bị từ chối
+  assert.equal(t.goi('dsHop', { phien: ha.maQR.slice(16) + 'a'.repeat(48) }).ma, 'HET_PHIEN'); assert.equal(t.goi('dsHop', { maQR: ha.maQR }).ma, 'HET_PHIEN');
+  assert.equal(t.goi('nhapDangVien', { phien: B, tuNgay: ha.ngay, hang: Array.from({ length: 2500 }, (_, i) => ({ ten: 'Người ' + i })) }).ma, 'DU_LIEU_SAI'); assert.equal(t.goi('dsDangVien', { phien: B }).duLieu.ds.length, 18);
+  assert.equal(t.goiTho('hỏng').ok, false); assert.deepEqual(Object.keys(t.trang), []); // không đụng bảng tính nào
+  t.dongHo.bayGio += 6.1 * 36e5; assert.equal(t.goi('dsHop', { phien: A }).ma, 'HET_PHIEN'); assert.equal(t.goi('thongTinHop', { maQR: ha.maQR }).ma, 'KHONG_THAY_HOP');
+});
+
+test('máy chủ dùng thử không nhắc tới dịch vụ cần xin quyền', () => {
+  assert.doesNotMatch(require('fs').readFileSync(require('./tao-dung-thu').DICH, 'utf8'), /SpreadsheetApp|UrlFetchApp|DriveApp|OnlyCurrentDoc|onOpen/);
+});
+
 test('họp hằng tuần: sinh 8 tuần, buổi hủy hoặc dời không sinh lại, dừng chuỗi giữ buổi đã qua', () => {
   const g = moi(); g.nhap(['Nguyễn Văn An']);
   const dau = g.hop({ lap: true }); const ds = () => g.ql('dsHop').hop.filter(h => h.chuoi).map(h => h.ngay).sort();

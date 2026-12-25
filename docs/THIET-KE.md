@@ -54,7 +54,7 @@ Không lưu số điện thoại, CCCD hay địa chỉ. Giờ giấc tính theo
 ## Bảo mật
 
 - Mọi thao tác quản lý cần tên đăng nhập và mật khẩu; phiên đăng nhập hết hạn sau 6 giờ. Nhập sai 10 lần thì tạm khóa riêng tên đó 10 phút.
-- Bản dùng thử (`dung-thu.html`) chạy cùng bộ quy tắc ngay trong trình duyệt với dữ liệu giả, và bị cấm mọi kết nối mạng ra ngoài.
+- Bản dùng thử (`dung-thu.html`) nối tới một dự án Apps Script riêng (`DungThu.gs`), sinh ra từ `Code.gs` nên cùng quy tắc với bản thật. Dự án này không có bảng tính: mỗi khách có một phòng dữ liệu giả trong bộ nhớ tạm, tự xóa sau 6 giờ.
 - Mật khẩu chỉ lưu dạng băm có muối. Đổi mật khẩu làm mọi phiên cũ hết hiệu lực.
 - Trang web chỉ được kết nối tới Google Apps Script và không chạy khi bị nhúng vào trang khác.
 - Địa chỉ API trong `config.js` là công khai theo thiết kế. Danh sách và mật khẩu không nằm trong kho mã nguồn.

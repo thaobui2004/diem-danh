@@ -7,14 +7,15 @@ const LOAI = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 function chay(cong) {
   const g = taoGoogle(); g.dongHo.bayGio = Date.now(); g.ctx.datMatKhau_('mat-khau-thu');
   const lech = { ms: 0 }; g.ctx.bayGio_ = () => (g.dongHo.bayGio = Date.now() + lech.ms); g.lech = lech;
+  const t = g.thu = taoGoogle('DungThu.gs'); // máy chủ dùng thử, tách hẳn khỏi bản thật
   const s = http.createServer((q, r) => {
     const u = new URL(q.url, 'http://x');
     if (q.method === 'POST') { let b = ''; q.on('data', c => { b += c; }); q.on('end', () => {
-      g.ctx.bayGio_();
-      const kq = JSON.stringify(g.goiTho(b));
+      g.ctx.bayGio_(); t.dongHo.bayGio = Date.now();
+      const kq = JSON.stringify((u.pathname === '/api-thu' ? t : g).goiTho(b));
       if (g.matMang > 0) { g.matMang--; return q.socket.destroy(); } // đã ghi nhưng trả lời bị mất
       r.setHeader('Content-Type', 'application/json'); r.end(kq); }); return; }
-    if (u.pathname === '/config.js') { r.setHeader('Content-Type', LOAI['.js']); return r.end("window.DIA_CHI_API='/api';"); }
+    if (u.pathname === '/config.js') { r.setHeader('Content-Type', LOAI['.js']); return r.end("window.DIA_CHI_API='/api';window.DIA_CHI_API_THU='/api-thu';"); }
     const f = path.join(GOC, path.normalize(u.pathname === '/' ? '/index.html' : u.pathname));
     if (!f.startsWith(GOC) || !fs.existsSync(f) || !LOAI[path.extname(f)]) { r.statusCode = 404; return r.end(); }
     r.setHeader('Content-Type', LOAI[path.extname(f)]); fs.createReadStream(f).pipe(r);

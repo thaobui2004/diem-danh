@@ -2,7 +2,6 @@
   var h = Chung.h, goc = document.getElementById('noi-dung');
   var maQR = (location.search.match(/[?&]m=([0-9a-f]{32})(?:&|$)/) || [])[1];
   var KHOA_NHO = window.DungThu ? 'dung-thu-ten' : 'diem-danh-ten';
-  if (window.DungThu) maQR = window.DungThu.maQR(maQR);
   var hop, danhSach, choNguoiKhac = false;
 
   function nho(id) {

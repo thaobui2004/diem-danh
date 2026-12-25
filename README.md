@@ -2,7 +2,7 @@
 
 A simple attendance website for Vietnamese neighbourhood Party cell meetings. Members scan a QR code, tap their name, and they are checked in. No app, no account.
 
-**[Try it as a guest](https://thaobui2004.github.io/diem-danh/dung-thu.html)**: no account needed. The demo uses made-up data, runs entirely in your browser, and never touches real records.
+**[Try it as a guest](https://thaobui2004.github.io/diem-danh/dung-thu.html)**: no account needed. The demo uses made-up data and never touches real records. Scan its QR code with your phone and watch the count go up on your computer.
 
 Live site: [https://thaobui2004.github.io/diem-danh/](https://thaobui2004.github.io/diem-danh/dung-thu.html)
 
@@ -63,7 +63,7 @@ Detailed guides, in Vietnamese: [setup](HUONG-DAN-CAI-DAT.md), [everyday use](HU
 - Member names and attendance stay in the owner's private Google Sheet, never in this repository.
 - Only name, birth year and group are stored. No phone numbers, ID numbers or addresses.
 - Every organiser action needs a username and password. The password is stored only as a salted hash. Ten wrong attempts lock that username for 10 minutes; other usernames are not affected.
-- The guest demo is a separate page whose security policy blocks all outgoing connections.
+- The guest demo talks to its own Apps Script project, which has no spreadsheet. Each visitor gets a private room of made-up data that is deleted after 6 hours.
 - The API URL in `config.js` is public by design. It gives no access to the data without the organiser account or a meeting's QR code.
 - Anyone holding a meeting's QR code can see the member names while check-in is open, and could check in for someone else. Organisers should compare the count with the room.
 
@@ -74,7 +74,7 @@ Requires Node.js 20 or later. The local server uses made-up, in-memory data and 
 ```bash
 node tests/may-chu-thu.js        # http://localhost:8080, any username, password: mat-khau-thu
 node --test tests/*.test.js      # API and import tests
-node tests/tao-dung-thu.js       # rebuild the guest demo after editing Code.gs
+node tests/tao-dung-thu.js       # rebuild DungThu.gs after editing Code.gs
 node tests/trinh-duyet.js        # full browser test, requires Playwright
 ```
 
@@ -82,7 +82,8 @@ node tests/trinh-duyet.js        # full browser test, requires Playwright
 |---|---|
 | `diem-danh.html`, `assets/diem-danh.js` | Member check-in page |
 | `index.html`, `assets/quan-ly.js` | Sign-in and organiser dashboard |
-| `dung-thu.html`, `assets/dung-thu.js` | Guest demo with made-up data |
+| `dung-thu.html`, `assets/dung-thu.js` | Guest demo pages |
+| `apps-script/DungThu.gs` | Demo server, generated from `Code.gs` |
 | `assets/danh-sach.js`, `assets/excel.js` | Member import and Excel reports |
 | `apps-script/Code.gs` | API and data storage |
 

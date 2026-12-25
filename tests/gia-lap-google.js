@@ -34,7 +34,7 @@ class Trang {
   }
 }
 
-function taoGoogle() {
+function taoGoogle(tep = 'Code.gs') {
   const trang = {}; const thuocTinh = {}; const cache = {};
   const dongHo = { bayGio: Date.parse('2026-12-26T18:45:00+07:00') };
   const bytes = b => Array.from(b, x => (x > 127 ? x - 256 : x));
@@ -67,9 +67,9 @@ function taoGoogle() {
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: t => ({ setMimeType: () => ({ getContent: () => t }) }) },
   };
   vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '../apps-script/Code.gs'), 'utf8'), ctx);
-  ctx.bayGio_ = () => dongHo.bayGio;
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../apps-script', tep), 'utf8'), ctx);
+  if (tep === 'Code.gs') ctx.bayGio_ = () => dongHo.bayGio;
   const goiTho = noiDung => JSON.parse(ctx.doPost({ postData: { contents: noiDung } }).getContent());
-  return { ctx, trang, dongHo, khoa, goiTho, goi: (lenh, d) => goiTho(JSON.stringify(Object.assign({ lenh }, d))) };
+  return { ctx, trang, cache, dongHo, khoa, goiTho, goi: (lenh, d) => goiTho(JSON.stringify(Object.assign({ lenh }, d))) };
 }
 module.exports = { taoGoogle };

@@ -36,6 +36,16 @@ Làm một lần trên máy tính. Cần một tài khoản Google và một tà
 3. Xem số người có mặt tăng lên sau khoảng 10 giây, rồi thử tải báo cáo Excel.
 4. Thử xong, để xóa dữ liệu giả: trong bảng tính, xóa các dòng từ dòng 2 trở xuống ở cả 5 trang tính, giữ nguyên dòng 1.
 
+## Phần 4. Bản dùng thử cho khách (không bắt buộc)
+
+Bản dùng thử có máy chủ riêng, chỉ chứa dữ liệu giả và không nối với bảng tính thật. Nên dùng một tài khoản Google khác, để nhiều khách vào thử cùng lúc không làm chậm trang thật.
+
+1. Mở https://script.new. **Không** mở từ bảng tính điểm danh. Đặt tên dự án, ví dụ "Điểm danh dùng thử".
+2. Xóa hết chữ trong ô soạn thảo, dán toàn bộ tệp `apps-script/DungThu.gs`, bấm **Lưu**.
+3. Bấm **Triển khai > Tùy chọn triển khai mới**, chọn loại **Ứng dụng web**, thực thi bằng tên **Tôi**, người có quyền truy cập **Bất kỳ ai**, rồi bấm **Triển khai**.
+4. Sao chép địa chỉ kết thúc bằng `/exec`. Dán thử vào trình duyệt: thấy dòng "API dùng thử đang chạy." là đúng.
+5. Mở `config.js`, dán địa chỉ đó vào dòng `DIA_CHI_API_THU`. Không đổi dòng `DIA_CHI_API`.
+
 ## Khi gặp trục trặc
 
 | Hiện tượng | Cách xử lý |

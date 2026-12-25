@@ -81,21 +81,25 @@ let hong; (async () => {
     assert.equal(await X.evaluate(() => fetch('https://example.com/lay-cap', { method: 'POST', body: 'x', mode: 'no-cors' }).then(() => 'gửi được', () => 'bị chặn')), 'bị chặn');
     assert.equal(await X.evaluate(() => { const s = document.createElement('script'); s.textContent = 'window.maLa = 1'; document.body.append(s); return window.maLa || 'bị chặn'; }), 'bị chặn');
   }
-  // Khách dùng thử: không gửi yêu cầu nào về API, hai màn hình trên cùng máy thấy nhau
-  const G = await mo({ viewport: { width: 1280, height: 800 } }); let gui = 0; G.context().on('request', r => { if (!r.isNavigationRequest() && /dung-thu/.test(r.frame().url()) && (r.method() !== 'GET' || /config\.js|\/api/.test(r.url()))) gui++; });
+  // Khách dùng thử: chỉ gọi máy chủ dùng thử; điện thoại (máy khác hẳn) quét mã thì máy tính thấy ngay
+  const theoDoi = p => p.context().on('request', r => { if (/\/api$/.test(r.url()) && r.frame().url().includes('dung-thu')) gui++; }); let gui = 0;
   const truoc = JSON.stringify(Object.values(g.trang).map(t => t.o));
+  const G = await mo({ viewport: { width: 1280, height: 800 } }); theoDoi(G);
   await G.goto(U + '/'); await chup(G, '20-dang-nhap'); await G.click('text=Dùng thử với tư cách khách'); await G.waitForSelector('.dang-mo'); await tran(G); await chup(G, '21-khach');
-  await G.click('text=Mở điểm danh'); await G.waitForSelector('text=trên 18'); await G.click('text=Chiếu mã QR'); await chup(G, '22-khach-qr');
-  assert.equal(await G.textContent('#chieu-qr .dem b'), '8');
-  const [P] = await Promise.all([G.context().waitForEvent('page'), G.click('#chieu-qr >> text=Mở màn hình đảng viên')]); await P.waitForSelector('.so-ten li'); await P.setViewportSize({ width: 375, height: 700 }); await tran(P); await chup(P, '23-khach-dang-vien');
-  await P.click('text=Bùi Thị'); await P.click('text="Tôi có mặt"'); await P.waitForSelector('.tich'); await G.waitForFunction(() => document.querySelector('#chieu-qr .dem b').textContent === '9'); await P.close();
-  await G.keyboard.press('Escape'); await G.click('nav >> text=Đảng viên'); await G.click('text=Thêm một người'); await G.fill('dialog input >> nth=0', 'Khách Thử'); await G.click('dialog .cuoi >> text="Thêm"'); await G.waitForSelector('text=Đang tham gia (19)', { state: 'attached' });
-  await G.reload(); await G.waitForSelector('text=Đang tham gia (19)', { state: 'attached' });
+  await G.click('nav >> text=Đảng viên'); await G.click('text=Thêm một người'); await G.fill('dialog input >> nth=0', 'Khách Mới Thêm'); await G.click('dialog .cuoi >> text="Thêm"'); await G.waitForSelector('text=Đang tham gia (19)', { state: 'attached' });
+  await G.click('nav >> text=Cuộc họp'); await G.click('text=Mở điểm danh'); await G.waitForSelector('text=trên 19'); await G.click('text=Chiếu mã QR'); await chup(G, '22-khach-qr');
+  const so = n => G.waitForFunction(n => document.querySelector('.toi .dem b').textContent === n, String(n)); await so(8);
+  const lk = await G.getAttribute('#chieu-qr a', 'href');
+  const dienThoai = async ten => { const p = await mo({ viewport: { width: 375, height: 700 }, isMobile: true, hasTouch: true }); theoDoi(p); await p.goto(lk); await p.waitForSelector('.so-ten li'); await tran(p); await chup(p, '23-khach-dang-vien'); await p.click('text=' + ten); await p.click('text="Tôi có mặt"'); await p.waitForSelector('.tich'); await p.context().close(); };
+  await Promise.all([dienThoai('Bùi Thị'), dienThoai('Khách Mới')]); await so(10); assert.equal(await G.textContent('#chieu-qr .dem b'), '10'); // hai người bấm cùng lúc
+  await G.keyboard.press('Escape'); assert.equal(await G.textContent('.toi dd'), '9'); await chup(G, '26-hai-may');
+  const dong = await G.evaluate(() => [...document.querySelectorAll('main ul li')].filter(l => /Khách Mới Thêm|Bùi Thị/.test(l.textContent)).map(l => l.textContent)); assert.equal(dong.length, 2); assert.ok(dong.every(x => /\d\d:\d\d/.test(x)), dong.join());
+  await G.reload(); await so(10);
   await G.click('nav >> text=Báo cáo'); await G.waitForSelector('table'); await Promise.all([G.waitForEvent('download'), G.click('text=Tải báo cáo Excel')]);
   await G.click('text=Làm lại từ đầu'); await G.waitForSelector('.dang-mo'); await G.click('nav >> text=Đảng viên'); await G.waitForSelector('text=Đang tham gia (18)', { state: 'attached' });
-  assert.equal(await G.evaluate(() => fetch('/api', { method: 'POST' }).then(() => 1, () => 0)), 0);
-  await G.click('text=Thoát dùng thử'); await G.waitForSelector('input[type=password]'); assert.equal(await G.evaluate(() => localStorage.length), 0);
-  const Đ = await mo({ viewport: { width: 375, height: 700 }, isMobile: true, hasTouch: true }); await Đ.goto(U + '/dung-thu-dang-vien.html?m=' + 'a'.repeat(32)); await Đ.waitForSelector('.so-ten li'); // quét bằng điện thoại khác
+  Object.keys(g.thu.cache).forEach(k => delete g.thu.cache[k]); await G.click('nav >> text=Cuộc họp'); await G.waitForSelector('.dang-mo'); // phòng hết hạn: tự mở phòng mới
+  await G.click('text=Thoát dùng thử'); await G.waitForSelector('input[type=password]');
+  const Đ = await mo({ viewport: { width: 375, height: 700 }, isMobile: true, hasTouch: true }); theoDoi(Đ); await Đ.goto(lk); await Đ.waitForSelector('text=Mã QR không còn dùng được');
   await Đ.goto(U + '/dung-thu.html'); await Đ.waitForSelector('.dang-mo'); await tran(Đ); await chup(Đ, '24-khach-dt'); await Đ.goto(U + '/'); await Đ.waitForSelector('.nut-khach'); await tran(Đ); await chup(Đ, '25-dang-nhap-dt');
   assert.equal(gui, 0); assert.equal(JSON.stringify(Object.values(g.trang).map(t => t.o)), truoc); assert.deepEqual([...mayChu], ['127.0.0.1']); assert.deepEqual(loi.filter(x => !/Refused|Content Security/.test(x)), []);
   const K = await b.newPage(); await K.route('**/trang-gia', r => r.fulfill({ contentType: 'text/html', body: '<iframe src="' + U + '/"></iframe>' })); await K.goto(U + '/trang-gia');

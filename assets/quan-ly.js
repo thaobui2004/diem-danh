@@ -3,14 +3,14 @@
   var $ = function (id) { return document.getElementById(id); };
   var goc = $('noi-dung'), thanh = $('thanh-dau');
   var thu = window.DungThu;
-  var phien = thu ? thu.phien : sessionStorage.getItem('phien');
+  var KHOA_PHIEN = thu ? 'phien-thu' : 'phien', phien = sessionStorage.getItem(KHOA_PHIEN);
   var luot = 0, hen = null; // luot tăng mỗi lần đổi trang: kết quả về muộn của trang cũ bị bỏ
 
   // ---------- Khung chung ----------
 
   function goi(lenh, d) {
     return Chung.goi(lenh, Object.assign({ phien: phien }, d)).catch(function (e) {
-      if (e.ma === 'HET_PHIEN' && !thu) { phien = null; sessionStorage.removeItem('phien'); dangNhap(e.message); e.daBao = true; }
+      if (e.ma === 'HET_PHIEN') { phien = null; sessionStorage.removeItem(KHOA_PHIEN); if (thu) vaoThu(); else dangNhap(e.message); e.daBao = true; }
       throw e;
     });
   }
@@ -79,15 +79,28 @@
         e.preventDefault(); if (b.disabled) return;
         b.disabled = true; loi.textContent = '';
         Chung.goi('dangNhap', { ten: ten.value, matKhau: mk.value }).then(function (r) {
-          phien = r.phien; sessionStorage.setItem('phien', phien); chuyen();
+          phien = r.phien; sessionStorage.setItem(KHOA_PHIEN, phien); chuyen();
         }).catch(function (x) { loi.textContent = x.message; b.disabled = false; mk.select(); });
       } }, o('Tên đăng nhập', ten), o('Mật khẩu', mk), loi, b,
         h('p', { class: 'hoac' }, 'hoặc'), h('a', { class: 'nut nut-khach', href: 'dung-thu.html' }, 'Dùng thử với tư cách khách'))));
     ten.focus();
   }
 
+  /** Khách không cần tài khoản: máy chủ dùng thử mở cho mỗi người một phòng dữ liệu giả riêng. */
+  function vaoThu() {
+    luot++; clearTimeout(hen); dongQR();
+    document.querySelectorAll('dialog').forEach(function (d) { d.close(); });
+    thay(goc, h('p', { class: 'cho' }, 'Đang chuẩn bị dữ liệu dùng thử…'));
+    var l = luot;
+    Chung.goi('dangNhap', {}).then(function (r) {
+      if (l !== luot) return;
+      phien = r.phien; sessionStorage.setItem(KHOA_PHIEN, phien); chuyen();
+    }).catch(function (e) { if (l === luot) thay(goc, h('p', { class: 'cho' }, 'Chưa mở được bản dùng thử. ', e.message), h('p', { class: 'cho' }, nut('Thử lại', vaoThu))); });
+  }
+  if (thu) thu.lamLai = function () { phien = null; sessionStorage.removeItem(KHOA_PHIEN); if (location.hash) history.replaceState(null, '', location.pathname); vaoThu(); };
+
   function chuyen() {
-    if (!phien) return dangNhap();
+    if (!phien) return thu ? vaoThu() : dangNhap();
     dongQR(); thanh.hidden = false; window.scrollTo(0, 0);
     var m = location.hash.slice(1).split('/');
     var muc = m[0] === 'dang-vien' || m[0] === 'bao-cao' ? m[0] : 'hop';
@@ -189,7 +202,7 @@
             if (!dangGhi && truoc === banGhi) { ds = DanhSach.sapTen(m.ds); if (goc.contains(document.activeElement) && ul.contains(document.activeElement)) capNhatTaiCho(); else ve(); }
             capNhat();
           }).catch(function (e) { if (l === luot && !e.daBao) capNhat(); });
-        }, thu ? 2000 : 10000);
+        }, thu ? 4000 : 10000);
       }
       function capNhatTaiCho() { // giữ vị trí bàn phím đang đứng
         var ten = document.activeElement.getAttribute('aria-label'); ve();
@@ -351,8 +364,9 @@
   }
 
   $('dang-xuat').addEventListener('click', function () {
-    if (thu) return thu.thoat();
-    var p = phien; phien = null; sessionStorage.removeItem('phien'); Chung.goi('dangXuat', { phien: p }).catch(function () {}); dangNhap(); });
+    var p = phien; phien = null; sessionStorage.removeItem(KHOA_PHIEN);
+    if (thu) { location.href = './'; return; }
+    Chung.goi('dangXuat', { phien: p }).catch(function () {}); dangNhap(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && dangChieu) dongQR(); });
   window.addEventListener('hashchange', chuyen);
   chuyen();
