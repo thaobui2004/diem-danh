@@ -75,5 +75,6 @@ a { color: inherit; text-underline-offset: 4px; }
 @media (max-width: 350px) { .xac-nhan strong, .xong .ten-xong { font-size: 50px; } .trang-diem-danh h1 { font-size: 42px; } }
 
 a.nut { display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
-.dai-thu { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 20px; padding: 8px 20px; background: #ffe08a; color: #141311; font-size: 16px; text-align: center; }
+.dai-thu { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 20px; padding: 8px 20px; background: var(--do); color: #fff; font-size: 16px; text-align: center; }
 .dai-thu button { min-height: 44px; padding: 0 4px; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.dai-thu :focus-visible { outline-color: #fff; }

@@ -12,7 +12,7 @@ let hong; (async () => {
   const chup = async (p, t, o) => { if (ANH) await p.screenshot(Object.assign({ path: path.join(ANH, t + '.png') }, o)); };
   const tran = async p => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'trang bị tràn ngang');
   const Q = await mo({ viewport: { width: 1280, height: 800 } });
-  await Q.goto(U + '/quan-ly.html'); await chup(Q, '01-dang-nhap');
+  await Q.goto(U + '/quan-ly.html'); await Q.waitForSelector('.nut-khach'); assert.equal(new URL(Q.url()).pathname, '/'); await chup(Q, '01-dang-nhap');
   await Q.fill('input[type=password]', 'sai mat khau'); await Q.click('text="Đăng nhập"'); await Q.waitForSelector('text=Mật khẩu chưa đúng');
   await Q.fill('input[type=password]', 'mat-khau-thu'); await Q.click('text="Đăng nhập"'); await Q.waitForSelector('text=Chưa có cuộc họp nào');
 
@@ -41,7 +41,7 @@ let hong; (async () => {
 
   // Đảng viên điểm danh bằng điện thoại
   const D = await mo({ viewport: { width: 375, height: 700 }, isMobile: true, hasTouch: true });
-  await D.goto(U + '/?m=' + maQR); await D.waitForSelector('text=Đồng chí tên là gì?'); await tran(D); await chup(D, '06-chon-ten');
+  await D.goto(U + '/?m=' + maQR); await D.waitForSelector('text=Đồng chí tên là gì?'); assert.equal(new URL(D.url()).pathname, '/diem-danh.html'); await tran(D); await chup(D, '06-chon-ten');
   assert.equal(await D.locator('.so-ten li').count(), 13);
   assert.deepEqual(await D.locator('.so-ten li:has-text("Nguyễn Văn An") .phu').allTextContents(), ['1950', '1960']);
   await D.fill('#tim', 'huong'); assert.equal(await D.locator('.so-ten li').count(), 1);
@@ -58,7 +58,7 @@ let hong; (async () => {
   await Q.click('main >> text="Kết thúc"'); await Q.click('dialog >> text="Kết thúc"'); await Q.waitForSelector('text=Đã kết thúc điểm danh. Vẫn');
   await D.reload(); await D.waitForSelector('text=Đã hết giờ điểm danh'); await chup(D, '11-het-gio');
 
-  await D.goto(U + '/'); await D.waitForSelector('text=quét là có mặt'); await tran(D); await chup(D, '16-trang-chao');
+  await D.goto(U + '/diem-danh.html'); await D.waitForSelector('.nut-khach'); assert.equal(new URL(D.url()).pathname, '/'); await tran(D);
 
   // Ngừng tham gia
   await Q.click('nav >> text=Đảng viên'); await Q.click('li:has-text("Phạm Thị Dung") >> text=Ngừng tham gia'); await Q.click('dialog button:has-text("Ngừng tham gia")'); await Q.waitForSelector('text=Đã ngừng (1)', { state: 'attached' });
@@ -70,21 +70,21 @@ let hong; (async () => {
   await Q.click('nav >> text=Cuộc họp'); await Q.waitForSelector('text=Sắp tới'); await chup(Q, '13-cuoc-hop');
 
   // Màn hình quản lý trên điện thoại, rồi hết phiên
-  const M = await mo({ viewport: { width: 375, height: 700 }, isMobile: true, hasTouch: true }); await M.goto(U + '/quan-ly.html'); await M.fill('input[type=password]', 'mat-khau-thu'); await M.click('text="Đăng nhập"'); await M.waitForSelector('text=Sắp tới'); await tran(M); await chup(M, '14-dt-cuoc-hop'); await M.click('a[href^="#hop/"] >> nth=-1'); await M.waitForSelector('text=trên 13'); await tran(M); await chup(M, '17-dt-chi-tiet');
+  const M = await mo({ viewport: { width: 375, height: 700 }, isMobile: true, hasTouch: true }); await M.goto(U + '/'); await M.fill('input[type=password]', 'mat-khau-thu'); await M.click('text="Đăng nhập"'); await M.waitForSelector('text=Sắp tới'); await tran(M); await chup(M, '14-dt-cuoc-hop'); await M.click('a[href^="#hop/"] >> nth=-1'); await M.waitForSelector('text=trên 13'); await tran(M); await chup(M, '17-dt-chi-tiet');
   await M.click('nav >> text=Đảng viên'); await M.waitForSelector('.dv'); await tran(M); await chup(M, '15-dt-dang-vien'); await M.click('nav >> text=Báo cáo'); await M.waitForSelector('table'); await tran(M);
   g.ctx.datMatKhau_('mat-khau-thu'); await M.click('nav >> text=Cuộc họp'); await M.waitForSelector('text=Phiên đăng nhập đã hết'); await M.fill('input[type=password]', 'mat-khau-thu'); await M.click('text="Đăng nhập"'); await M.waitForSelector('text=Sắp tới');
   assert.deepEqual(loi, []);
   // Bảo mật: chỉ nói chuyện với đúng một nơi, không gửi được dữ liệu đi nơi khác, không chạy khi bị nhúng
   assert.deepEqual([...mayChu], ['127.0.0.1']);
-  for (const trang of ['/', '/quan-ly.html']) {
+  for (const trang of ['/', '/diem-danh.html?m=' + maQR]) {
     const X = await mo({}); await X.goto(U + trang);
     assert.equal(await X.evaluate(() => fetch('https://example.com/lay-cap', { method: 'POST', body: 'x', mode: 'no-cors' }).then(() => 'gửi được', () => 'bị chặn')), 'bị chặn');
     assert.equal(await X.evaluate(() => { const s = document.createElement('script'); s.textContent = 'window.maLa = 1'; document.body.append(s); return window.maLa || 'bị chặn'; }), 'bị chặn');
   }
   // Khách dùng thử: không gửi yêu cầu nào về API, hai màn hình trên cùng máy thấy nhau
-  const G = await mo({ viewport: { width: 1280, height: 800 } }); let gui = 0; G.context().on('request', r => { if (!r.isNavigationRequest() && /dung-thu/.test(r.frame().url()) && !/quan-ly\.html/.test(r.url()) && (r.method() !== 'GET' || /config\.js|\/api/.test(r.url()))) gui++; });
+  const G = await mo({ viewport: { width: 1280, height: 800 } }); let gui = 0; G.context().on('request', r => { if (!r.isNavigationRequest() && /dung-thu/.test(r.frame().url()) && (r.method() !== 'GET' || /config\.js|\/api/.test(r.url()))) gui++; });
   const truoc = JSON.stringify(Object.values(g.trang).map(t => t.o));
-  await G.goto(U + '/quan-ly.html'); await chup(G, '20-dang-nhap'); await G.click('text=Dùng thử với tư cách khách'); await G.waitForSelector('.dang-mo'); await tran(G); await chup(G, '21-khach');
+  await G.goto(U + '/'); await chup(G, '20-dang-nhap'); await G.click('text=Dùng thử với tư cách khách'); await G.waitForSelector('.dang-mo'); await tran(G); await chup(G, '21-khach');
   await G.click('text=Mở điểm danh'); await G.waitForSelector('text=trên 18'); await G.click('text=Chiếu mã QR'); await chup(G, '22-khach-qr');
   assert.equal(await G.textContent('#chieu-qr .dem b'), '8');
   const [P] = await Promise.all([G.context().waitForEvent('page'), G.click('#chieu-qr >> text=Mở màn hình đảng viên')]); await P.waitForSelector('.so-ten li'); await P.setViewportSize({ width: 375, height: 700 }); await tran(P); await chup(P, '23-khach-dang-vien');
@@ -96,8 +96,8 @@ let hong; (async () => {
   assert.equal(await G.evaluate(() => fetch('/api', { method: 'POST' }).then(() => 1, () => 0)), 0);
   await G.click('text=Thoát dùng thử'); await G.waitForSelector('input[type=password]'); assert.equal(await G.evaluate(() => localStorage.length), 0);
   const Đ = await mo({ viewport: { width: 375, height: 700 }, isMobile: true, hasTouch: true }); await Đ.goto(U + '/dung-thu-dang-vien.html?m=' + 'a'.repeat(32)); await Đ.waitForSelector('.so-ten li'); // quét bằng điện thoại khác
-  await Đ.goto(U + '/dung-thu.html'); await Đ.waitForSelector('.dang-mo'); await tran(Đ); await chup(Đ, '24-khach-dt'); await Đ.goto(U + '/quan-ly.html'); await Đ.waitForSelector('.nut-khach'); await tran(Đ); await chup(Đ, '25-dang-nhap-dt');
+  await Đ.goto(U + '/dung-thu.html'); await Đ.waitForSelector('.dang-mo'); await tran(Đ); await chup(Đ, '24-khach-dt'); await Đ.goto(U + '/'); await Đ.waitForSelector('.nut-khach'); await tran(Đ); await chup(Đ, '25-dang-nhap-dt');
   assert.equal(gui, 0); assert.equal(JSON.stringify(Object.values(g.trang).map(t => t.o)), truoc); assert.deepEqual([...mayChu], ['127.0.0.1']); assert.deepEqual(loi.filter(x => !/Refused|Content Security/.test(x)), []);
-  const K = await b.newPage(); await K.route('**/trang-gia', r => r.fulfill({ contentType: 'text/html', body: '<iframe src="' + U + '/quan-ly.html"></iframe>' })); await K.goto(U + '/trang-gia');
+  const K = await b.newPage(); await K.route('**/trang-gia', r => r.fulfill({ contentType: 'text/html', body: '<iframe src="' + U + '/"></iframe>' })); await K.goto(U + '/trang-gia');
   await K.frameLocator('iframe').locator('text=Hãy mở trang điểm danh trực tiếp').waitFor(); assert.equal(await K.frameLocator('iframe').locator('input').count(), 0); await b.close(); g.tat(); console.log('Trình duyệt: đạt tất cả');
 })().catch(async e => { console.error(e.message); if (hong) await hong().catch(() => {}); process.exit(1); });

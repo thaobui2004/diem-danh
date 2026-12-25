@@ -74,7 +74,7 @@
     var mk = h('input', { type: 'password', autocomplete: 'current-password', required: true });
     var loi = h('p', { class: 'loi', role: 'alert' }, chu || ''), b = h('button', { class: 'nut nut-chinh' }, 'Đăng nhập');
     thay(goc, h('div', { class: 'dang-nhap' }, h('div', { class: 'gioi-thieu' }, h('span', { class: 'hieu' }, h('img', { src: 'assets/bieu-tuong.svg', alt: '' }), 'Điểm danh'),
-      h('h1', null, 'Họp khu\u00a0phố, ', h('em', null, 'quét là có mặt.')), h('p', null, 'Trang dành cho người tổ chức: tạo cuộc họp, chiếu mã QR, quản lý danh sách đảng viên và tải báo cáo.')),
+      h('h1', null, 'Họp khu\u00a0phố, ', h('em', null, 'quét là có mặt.')), h('p', null, 'Đảng viên quét mã QR tại cuộc họp để điểm danh. Người tổ chức đăng nhập để tạo cuộc họp và xem báo cáo.')),
       h('form', { onsubmit: function (e) {
         e.preventDefault(); if (b.disabled) return;
         b.disabled = true; loi.textContent = '';
@@ -82,7 +82,7 @@
           phien = r.phien; sessionStorage.setItem('phien', phien); chuyen();
         }).catch(function (x) { loi.textContent = x.message; b.disabled = false; mk.select(); });
       } }, o('Tên đăng nhập', ten), o('Mật khẩu', mk), loi, b,
-        h('p', { class: 'hoac' }, 'hoặc'), h('a', { class: 'nut nut-khach', href: 'dung-thu.html' }, 'Dùng thử với tư cách khách'), h('p', { class: 'phu' }, 'Dữ liệu giả, không cần tài khoản.'))));
+        h('p', { class: 'hoac' }, 'hoặc'), h('a', { class: 'nut nut-khach', href: 'dung-thu.html' }, 'Dùng thử với tư cách khách'))));
     ten.focus();
   }
 
@@ -220,7 +220,7 @@
   // ---------- Mã QR ----------
 
   var dangChieu = null;
-  function linkQR(x) { return new URL((thu ? 'dung-thu-dang-vien.html' : './') + '?m=' + x.maQR, location.href).href; }
+  function linkQR(x) { return new URL((thu ? 'dung-thu-dang-vien.html' : 'diem-danh.html') + '?m=' + x.maQR, location.href).href; }
   function nutDangVien(x) { return h('a', { class: 'nut', href: linkQR(x), target: '_blank', rel: 'noopener' }, 'Mở màn hình đảng viên'); }
   function veQR(x) {
     var q = qrcode(0, 'M');

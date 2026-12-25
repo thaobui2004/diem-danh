@@ -150,5 +150,4 @@ dialog .cuoi { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 1
 .hoac::before, .hoac::after { content: ''; flex: 1; height: 1px; background: var(--ke); }
 .dang-nhap .nut-khach { background: var(--toi); color: var(--tren-toi); }
 .dang-nhap .nut-khach:hover { background: #35322d; }
-.nut-khach + .phu { margin-top: -8px; text-align: center; font-size: 15px; }
 @media print { .dai-thu { display: none !important; } }

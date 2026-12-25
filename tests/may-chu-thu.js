@@ -1,4 +1,4 @@
-// Chạy thử trên máy: node tests/may-chu-thu.js rồi mở http://localhost:8080/quan-ly.html (mật khẩu: mat-khau-thu)
+// Chạy thử trên máy: node tests/may-chu-thu.js rồi mở http://localhost:8080 (mật khẩu: mat-khau-thu)
 // Dữ liệu chỉ nằm trong bộ nhớ, toàn tên giả.
 const http = require('http'); const fs = require('fs'); const path = require('path');
 const { taoGoogle } = require('./gia-lap-google');
@@ -22,4 +22,4 @@ function chay(cong) {
   return new Promise(ok => s.listen(cong, '127.0.0.1', () => ok(Object.assign(g, { tat: () => s.close(), cong: s.address().port }))));
 }
 module.exports = { chay };
-if (require.main === module) chay(8080).then(() => console.log('http://localhost:8080/quan-ly.html, mật khẩu: mat-khau-thu'));
+if (require.main === module) chay(8080).then(() => console.log('http://localhost:8080, mật khẩu: mat-khau-thu'));

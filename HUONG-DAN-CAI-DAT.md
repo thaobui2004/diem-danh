@@ -27,7 +27,7 @@ Làm một lần trên máy tính. Cần một tài khoản Google và một tà
 2. Vào https://github.com/new, đặt tên kho, ví dụ `diem-danh`, chọn **Public**, bấm **Create repository**. Tài khoản miễn phí cần kho công khai để dùng GitHub Pages.
 3. Bấm **uploading an existing file**, kéo **toàn bộ nội dung bên trong** thư mục dự án vào (không kéo cả thư mục ngoài), rồi bấm **Commit changes**. `index.html` phải nằm ngay ở trang đầu của kho.
 4. Vào **Settings > Pages**. Ở mục Source chọn **Deploy from a branch**; ở mục Branch chọn **main** và **/ (root)**, bấm **Save**.
-5. Chờ vài phút. Trang web nằm tại `https://TEN-CUA-BAN.github.io/diem-danh/`, trang quản lý tại `https://TEN-CUA-BAN.github.io/diem-danh/quan-ly.html`.
+5. Chờ vài phút. Trang web nằm tại `https://TEN-CUA-BAN.github.io/diem-danh/`, đăng nhập quản lý ngay tại đó.
 
 ## Phần 3. Thử trước khi dùng thật
 

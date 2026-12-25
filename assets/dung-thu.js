@@ -65,7 +65,7 @@
     goi: function (noiDung) { doc(); var kq = JSON.parse(doPost({ postData: { contents: noiDung } })); ghi(); return kq; },
     // Quét bằng điện thoại khác thì máy đó chưa có cuộc họp vừa tạo: đưa về buổi họp mẫu.
     maQR: function (m) { doc(); return kho.bang.CuocHop.some(function (h) { return h[7] === m; }) ? m : QR; },
-    thoat: function () { xoa(); location.href = 'quan-ly.html'; },
+    thoat: function () { xoa(); location.href = './'; },
   };
 
   var dai = document.createElement('div'), chu = document.createElement('span'), lai = document.createElement('button');

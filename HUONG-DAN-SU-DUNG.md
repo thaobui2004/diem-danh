@@ -1,6 +1,6 @@
 # Hướng dẫn cho người tổ chức
 
-Mở trang quản lý (`.../quan-ly.html`) và đăng nhập bằng tên đăng nhập và mật khẩu. Nên lưu trang này vào dấu trang.
+Mở trang chủ của website và đăng nhập bằng tên đăng nhập và mật khẩu. Nên lưu trang này vào dấu trang.
 
 Muốn tập trước, bấm **Dùng thử với tư cách khách**. Dữ liệu ở đó đều là giả và không ảnh hưởng dữ liệu thật. Nhớ thoát dùng thử trước khi điểm danh buổi họp thật.
 

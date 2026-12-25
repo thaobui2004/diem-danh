@@ -54,7 +54,7 @@ A QR code works from 30 minutes before a meeting until the organiser ends it, or
 4. Put the web app URL (ending in `/exec`) in [`config.js`](config.js).
 5. Push to GitHub and turn on **Settings > Pages** for the `main` branch.
 
-Organisers sign in at `/quan-ly.html`.
+Organisers sign in on the home page. Members reach the check-in page by scanning a QR code.
 
 Detailed guides, in Vietnamese: [setup](HUONG-DAN-CAI-DAT.md), [everyday use](HUONG-DAN-SU-DUNG.md), [design notes](docs/THIET-KE.md).
 
@@ -72,7 +72,7 @@ Detailed guides, in Vietnamese: [setup](HUONG-DAN-CAI-DAT.md), [everyday use](HU
 Requires Node.js 20 or later. The local server uses made-up, in-memory data and never contacts Google.
 
 ```bash
-node tests/may-chu-thu.js        # http://localhost:8080/quan-ly.html, any username, password: mat-khau-thu
+node tests/may-chu-thu.js        # http://localhost:8080, any username, password: mat-khau-thu
 node --test tests/*.test.js      # API and import tests
 node tests/tao-dung-thu.js       # rebuild the guest demo after editing Code.gs
 node tests/trinh-duyet.js        # full browser test, requires Playwright
@@ -80,8 +80,8 @@ node tests/trinh-duyet.js        # full browser test, requires Playwright
 
 | Path | Purpose |
 |---|---|
-| `index.html`, `assets/diem-danh.js` | Member check-in page |
-| `quan-ly.html`, `assets/quan-ly.js` | Organiser dashboard |
+| `diem-danh.html`, `assets/diem-danh.js` | Member check-in page |
+| `index.html`, `assets/quan-ly.js` | Sign-in and organiser dashboard |
 | `dung-thu.html`, `assets/dung-thu.js` | Guest demo with made-up data |
 | `assets/danh-sach.js`, `assets/excel.js` | Member import and Excel reports |
 | `apps-script/Code.gs` | API and data storage |

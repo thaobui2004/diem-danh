@@ -23,8 +23,8 @@
       h('p', null, Chung.ngayDu(hop.ngay), ', ', hop.gio), hop.diaDiem && h('p', null, hop.diaDiem));
   }
 
-  function thongBao(tieuDe, chu, nut, nut2) {
-    hien(hop && dauTrang(), h('div', { class: hop ? 'than' : 'than chao' }, !hop && h('span', { class: 'hieu' }, h('img', { src: 'assets/bieu-tuong.svg', alt: '' }), 'Điểm danh'), h('div', { class: 'loi-nhan' }, h('h1', null, tieuDe), chu && h('p', null, chu), nut, nut2)));
+  function thongBao(tieuDe, chu, nut) {
+    hien(hop && dauTrang(), h('div', { class: hop ? 'than' : 'than chao' }, !hop && h('span', { class: 'hieu' }, h('img', { src: 'assets/bieu-tuong.svg', alt: '' }), 'Điểm danh'), h('div', { class: 'loi-nhan' }, h('h1', null, tieuDe), chu && h('p', null, chu), nut)));
   }
 
   function tai() {
@@ -91,5 +91,5 @@
   }
 
   if (maQR) tai();
-  else thongBao(['Họp khu\u00a0phố, ', h('em', null, 'quét là có mặt.')], 'Hãy mở camera hoặc Zalo và quét mã QR tại cuộc họp.', h('p', null, h('a', { href: 'dung-thu.html' }, 'Dùng thử với dữ liệu giả')), h('p', null, h('a', { href: 'quan-ly.html' }, 'Dành cho người tổ chức')));
+  else location.replace('./'); // không có mã cuộc họp thì về trang chủ
 })();
