@@ -188,3 +188,8 @@ test('sửa và xóa đảng viên nhập nhầm; không xóa người đã có 
   const ds = g.ql('dsDangVien').ds; assert.equal(ds.length, 1);
   assert.deepEqual([ds[0].ten, ds[0].namSinh, ds[0].to, ds[0].tuNgay, ds[0].soBuoi], ['Nguyễn Văn Ân', '1950', '3', '2026-12-10', 1]);
 });
+
+test('trang nạp đúng phiên bản mới nhất của từng tệp', () => {
+  const { TRANG, danh } = require('./danh-phien-ban'); const fs = require('fs');
+  TRANG.forEach(f => assert.equal(fs.readFileSync(f, 'utf8'), danh(fs.readFileSync(f, 'utf8')), f + ': chạy node tests/danh-phien-ban.js'));
+});

@@ -75,6 +75,7 @@ Requires Node.js 20 or later. The local server uses made-up, in-memory data and 
 node tests/may-chu-thu.js        # http://localhost:8080, any username, password: mat-khau-thu
 node --test tests/*.test.js      # API and import tests
 node tests/tao-dung-thu.js       # rebuild DungThu.gs after editing Code.gs
+node tests/danh-phien-ban.js     # refresh asset versions after editing assets/ or config.js
 node tests/trinh-duyet.js        # full browser test, requires Playwright
 ```
 
